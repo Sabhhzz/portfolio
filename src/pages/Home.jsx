@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { ArrowDown, Github, Linkedin, Mail, FileText } from "lucide-react";
 import { site, skills } from "@/data/site";
@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import Section, { Reveal } from "@/components/Section";
+import Section from "@/components/Section";
 import ProjectCard from "@/components/ProjectCard";
 
 const bentoSpans = [
@@ -22,16 +22,54 @@ const bentoSpans = [
   "lg:col-span-4",
 ];
 
+// Slides its children up into view the first time they are scrolled to.
+function Pop({ as: Tag = "div", delay = 0, className, children }) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!window.IntersectionObserver) return setShown(true);
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.15 },
+    );
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <Tag
+      ref={ref}
+      className={cn("pop", shown && "pop-in", className)}
+      style={{ transitionDelay: `${delay}ms` }}
+    >
+      {children}
+    </Tag>
+  );
+}
+
 function Hero() {
   const github = safeUrl(site.github);
   return (
     <section>
-      <div className="mx-auto max-w-6xl px-5 pb-20 pt-36 sm:px-8">
+      <div className="mx-auto max-w-6xl px-5 pb-0 pt-32 sm:px-8">
         <div className="max-w-3xl">
-          <p className="text-sm font-medium text-primary">{site.roleLine}</p>
-          <h1 className="mt-4 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
-            {site.name}. {site.headline}
+          <p className="text-base font-medium text-muted-foreground">
+            Hello, I am
+          </p>
+          <h1 className="mt-2 text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
+            Sabharish Mahalingam
           </h1>
+          <p className="mt-2 text-base font-medium text-primary">
+            Computer Science Undergraduate at SVCE
+          </p>
+          <p className="mt-6 text-xl text-foreground sm:text-2xl">
+            I design and build AI workflows and web apps that solve practical,
+            everyday problems.
+          </p>
           {site.resumeUrl && (
             <div className="mt-8">
               <Button
@@ -193,35 +231,37 @@ function Contact() {
 
   return (
     <Section id="contact" eyebrow="Contact" title="Get in touch">
-      <Card className="grid gap-10 p-6 sm:p-10 lg:grid-cols-2">
-        <ul className="space-y-6">
-          {links.map(({ label, Icon, href, text, external }) => (
-            <li key={label}>
-              <a
-                href={href}
-                {...(external && {
-                  target: "_blank",
-                  rel: "noopener noreferrer",
-                })}
-                className="group flex items-center gap-4"
-              >
-                <span className="shrink-0 rounded-full border border-border p-3 group-hover:border-primary/60 group-hover:text-primary">
-                  <Icon size={20} aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-xs text-muted-foreground">
-                    {label}
+      <Pop>
+        <Card className="grid gap-10 p-6 sm:p-10 lg:grid-cols-2">
+          <ul className="space-y-6">
+            {links.map(({ label, Icon, href, text, external }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  {...(external && {
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                  })}
+                  className="group flex items-center gap-4"
+                >
+                  <span className="shrink-0 rounded-full border border-border p-3 group-hover:border-primary/60 group-hover:text-primary">
+                    <Icon size={20} aria-hidden="true" />
                   </span>
-                  <span className="block break-words text-sm font-medium group-hover:text-primary sm:text-base">
-                    {text}
+                  <span className="min-w-0">
+                    <span className="block text-xs text-muted-foreground">
+                      {label}
+                    </span>
+                    <span className="block break-words text-sm font-medium group-hover:text-primary sm:text-base">
+                      {text}
+                    </span>
                   </span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <ContactForm />
-      </Card>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <ContactForm />
+        </Card>
+      </Pop>
     </Section>
   );
 }
@@ -246,11 +286,13 @@ export default function Home() {
       <Section id="projects" eyebrow="Projects" title="Things I've built">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-12">
           {projects.map((p, i) => (
-            <ProjectCard
+            <Pop
               key={p.slug}
-              project={p}
-              className={cn("lg:col-span-4", bentoSpans[i])}
-            />
+              delay={(i % 3) * 120}
+              className={cn("grid lg:col-span-4", bentoSpans[i])}
+            >
+              <ProjectCard project={p} />
+            </Pop>
           ))}
         </div>
       </Section>
@@ -262,12 +304,12 @@ export default function Home() {
                 {g.group}
               </h3>
               <ul className="flex flex-wrap gap-2">
-                {g.items.map((s) => (
-                  <li key={s}>
+                {g.items.map((s, i) => (
+                  <Pop as="li" key={s} delay={i * 60}>
                     <Badge className="rounded-full border-border bg-card px-3 py-1 text-sm text-foreground">
                       {s}
                     </Badge>
-                  </li>
+                  </Pop>
                 ))}
               </ul>
             </div>
@@ -275,9 +317,11 @@ export default function Home() {
         </div>
       </Section>
       <Section id="about" eyebrow="About" title="A bit about me">
-        <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">
-          {site.about}
-        </p>
+        <Pop>
+          <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">
+            {site.about}
+          </p>
+        </Pop>
       </Section>
       <Contact />
     </>

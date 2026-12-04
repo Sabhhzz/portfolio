@@ -72,7 +72,7 @@ export const projects = [
   {
     slug: "hotel-concierge",
     title: 'Harlow Hotel Voice Concierge (\"Maya\")',
-    role: "[FILL IN: my role]",
+    role: "Voice AI Developer",
     tags: [
       "ElevenLabs Agents",
       "Conversational AI",
